@@ -12,9 +12,10 @@ Canonical files:
 
 - `.github/workflows/build.yml` — the `workflow_dispatch` build: clones the SDK
   generator + every pinned plugin, generates the host via `charly-lib-gen`,
-  builds amd64 + arm64 + armv7 pure-Go, emits the `.providers` manifests, verifies
-  every word dispatches in go-plugin serve mode, and (when `version` is set)
-  publishes the release.
+  builds amd64 + arm64 + armv7 pure-Go, emits the `.providers` manifests and each
+  plugin's `<plugin>.candy.yml` (its own candy, for the package builds' dependency
+  union), verifies every word dispatches in go-plugin serve mode, and (when
+  `version` is set) publishes the release.
 - `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
 - `CHANGELOG/` — history (the PR body IS the changelog).
 - `README.md` — user overview only; never agent guidance.
@@ -43,7 +44,7 @@ skill projected) is recorded against `opencharly/opencharly#291`.
   version the host requires), and `version` (a CalVer to tag + publish; empty =
   build-only). There is no in-repo Go module to `go build`/`go test`.
 - The build itself is the gate: it generates the host, builds all three arches,
-  emits the `.providers` manifests, and verifies every `plugin-<word>` symlink
+  emits the `.providers` manifests and the `<plugin>.candy.yml` candies, and verifies every `plugin-<word>` symlink
   dispatches in go-plugin serve mode.
 - The merge gate is the **org-wide** `charly/pr-validator` (required check
   `validate / validate`, defined in `opencharly/.github`); this repo has **no**
