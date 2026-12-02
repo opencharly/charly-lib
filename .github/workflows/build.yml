@@ -130,8 +130,14 @@ jobs:
             case "$name" in ''|\#*) continue;; esac
             /tmp/charly/charly-linux-amd64 __plugin-providers "$GITHUB_WORKSPACE/.src/$name/candy/$name" \
               > "$GITHUB_WORKSPACE/bin/$name.providers"
+            # The plugin's own candy ships beside its .providers: the package builds
+            # union the OS packages it declares into every variant that lists it
+            # (DESIGN D-CANDY-6, sdk/packagekit PluginDepends). It is the same
+            # checkout the .providers is generated from.
+            cp "$GITHUB_WORKSPACE/.src/$name/candy/$name/charly.yml" "$GITHUB_WORKSPACE/bin/$name.candy.yml"
           done < pins.txt
           echo "=== providers ==="; cat "$GITHUB_WORKSPACE"/bin/*.providers
+          echo "=== candies ==="; ls -l "$GITHUB_WORKSPACE"/bin/*.candy.yml
 
       - name: Verify every word dispatches through the one host (serve mode)
         run: |
@@ -164,3 +170,4 @@ jobs:
             bin/charly-lib-linux-arm64
             bin/charly-lib-linux-armv7
             bin/*.providers
+            bin/*.candy.yml
