@@ -16,8 +16,7 @@ Canonical files:
   plugin's `<plugin>.candy.yml` (its own candy, for the package builds' dependency
   union), verifies every word dispatches in go-plugin serve mode, and (when
   `version` is set) publishes the release.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
-- `CHANGELOG/` — history (the PR body IS the changelog).
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — user overview only; never agent guidance.
 
 There is no root `charly.yml` and no candy in this repo; it carries no `skill:`
@@ -64,6 +63,6 @@ skill projected) is recorded against `opencharly/opencharly#291`.
 
 Every change lands through a pull request gated by the org-required
 `charly/pr-validator`. The landing mechanics — the `feat/` branch, the PR-only
-rule, `CHANGELOG/` history, and the tag-on-merge CalVer — are owned by
+rule, `git log` history, and the tag-on-merge CalVer — are owned by
 `/charly-internals:git-workflow` and the umbrella `AGENTS.md` /
 `charly/AGENTS.md`; this signpost points at them and does not restate them.
