@@ -27,7 +27,7 @@ closure is stored **once** instead of re-linked into each per-plugin binary
 |---|---|
 | `charly-lib-linux-amd64` / `charly-lib-linux-arm64` / `charly-lib-linux-armv7` | the host binary |
 | `<plugin>.providers` | each plugin's word manifest (maps `class:word` → the `plugin-<word>` symlink) |
-| `<plugin>.candy.yml` | each plugin's own candy, the checkout its `.providers` is generated from. The package builds read the OS packages it declares and union them into a package's dependencies (`charly generate-packages`, DESIGN D-CANDY-6) |
+| `<plugin>.candy.yml` | each plugin's own candy, the checkout its `.providers` is generated from. The package builds read the OS packages it declares and union them into a package's dependencies (`charly release-package`, DESIGN D-CANDY-6) |
 
 `armv7` is the 32-bit appliance target (a JetKVM's uClibc `armv7l` userland, older
 32-bit SBCs) — the same third architecture the main `charly` release publishes.
