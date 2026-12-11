@@ -40,7 +40,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # The org's self-hosted fleet; dispatch-only, so no fork code reaches it.
+    runs-on: ${{ vars.CI_RUNNER_LABEL || 'opencharly-ubuntu' }}
     steps:
       - name: Checkout charly-lib
         uses: actions/checkout@v5
@@ -55,6 +56,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: .sdk/go.mod
+          # The fleet runners keep their module cache; setup-go's archive of a persistent
+          # runner's whole Go cache fills the disk.
+          cache: false
 
       - name: "Fetch the welded plugin pins (single source: opencharly/charly)"
         env:
@@ -82,7 +86,7 @@ jobs:
               -module github.com/opencharly/charly-lib \
               -sdk-version "${{ inputs.sdk_version }}" )
           cd host
-          while IFS=@ read -r name tag; do
+          while IFS=@ read -r name _; do
             case "$name" in ''|\#*) continue;; esac
             go mod edit -replace "github.com/opencharly/$name/candy/$name=$GITHUB_WORKSPACE/.src/$name/candy/$name"
           done < "$GITHUB_WORKSPACE/pins.txt"
@@ -92,10 +96,10 @@ jobs:
           # GOARCH=arm GOARM=7; every other suffix is its own GOARCH value.
           for arch in amd64 arm64 armv7; do
             case "$arch" in
-              armv7) goenv="GOARCH=arm GOARM=7" ;;
-              *)     goenv="GOARCH=$arch" ;;
+              armv7) goenv=(GOARCH=arm GOARM=7) ;;
+              *)     goenv=("GOARCH=$arch") ;;
             esac
-            env GOOS=linux $goenv CGO_ENABLED=0 go build -buildvcs=false -trimpath \
+            env GOOS=linux "${goenv[@]}" CGO_ENABLED=0 go build -buildvcs=false -trimpath \
               -ldflags "-s -w" -o "$GITHUB_WORKSPACE/bin/charly-lib-linux-$arch" .
           done
 
@@ -123,12 +127,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p /tmp/charly
-          gh release download --repo opencharly/charly --pattern 'charly-linux-amd64' --dir /tmp/charly --clobber
-          chmod +x /tmp/charly/charly-linux-amd64
-          while IFS=@ read -r name tag; do
+          mkdir -p "$RUNNER_TEMP/charly"
+          gh release download --repo opencharly/charly --pattern 'charly-linux-amd64' --dir "$RUNNER_TEMP/charly" --clobber
+          chmod +x "$RUNNER_TEMP/charly/charly-linux-amd64"
+          while IFS=@ read -r name _; do
             case "$name" in ''|\#*) continue;; esac
-            /tmp/charly/charly-linux-amd64 __plugin-providers "$GITHUB_WORKSPACE/.src/$name/candy/$name" \
+            "$RUNNER_TEMP/charly/charly-linux-amd64" __plugin-providers "$GITHUB_WORKSPACE/.src/$name/candy/$name" \
               > "$GITHUB_WORKSPACE/bin/$name.providers"
             # The plugin's own candy ships beside its .providers: the package builds
             # union the OS packages it declares into every variant that lists it
